@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//The Mike Times//Mike 50//SV
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:mike50-20270109@korkortresaapp.github.io
+DTSTAMP:20261230T120000Z
+DTSTART:20270109T140000Z
+DTEND:20270109T210000Z
+SUMMARY:Mike fyller 50!
+DESCRIPTION:Öppet hus från kl. 15.00. Kom när det passar dig och stann
+ a så länge du vill. Buffé från 15.00\, tårta 18.00.\n\nAdressen och
+  allt annat finns i festens app: https://korkortresaapp.github.io/mike50
+ /
+URL:https://korkortresaapp.github.io/mike50/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:I morgon firar vi Mike!
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

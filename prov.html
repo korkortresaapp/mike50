@@ -1,19 +1,19 @@
 <!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Test</title><pre id="o"></pre><script>
 const START=Date.UTC(2027,0,9,14),LS={g(){return null},s(){}},ID=new URLSearchParams(location.search).get('id')||'a';const SPL=()=>({nu:ID,L:{[ID]:{namn:'Prov '+ID,p:100+ID.charCodeAt(0),k:1,t:8}}});
-const MQ=(()=>{const T='mikefest/test0dc667fc74ab5968',KEY='2e59aac73d8250e781c3a0addf2f682b7d612be7efabe0d48b1cd88161ac9e43',SRV=['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt'],te=new TextEncoder(),td=new TextDecoder(),W=SRV.map(()=>null);let A={},pa=false,rit=null,K=null,sist=0,tm=0;
+const LOG=t=>{const p=document.createElement('p');p.textContent=Math.round(performance.now())+' '+t;document.body.append(p)};
+const MQ=(()=>{const T='mikefest/test0dc667fc74ab5968',KEY='2e59aac73d8250e781c3a0addf2f682b7d612be7efabe0d48b1cd88161ac9e43',SRV=['wss://mqtt.eclipseprojects.io:443/mqtt','wss://public.cloud.shiftr.io:443','wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/mqtt'],te=new TextEncoder(),td=new TextDecoder(),W=SRV.map(()=>null);let A={},pa=false,rit=null,K=null,sist=0,tm=0;
  try{A=JSON.parse(LS.g('mt-lista')||'{}')||{}}catch(e){}
  const nyc=()=>K||(K=crypto.subtle.importKey('raw',new Uint8Array(KEY.match(/../g).map(x=>parseInt(x,16))),'AES-GCM',false,['encrypt','decrypt'])),str=s=>{const b=te.encode(s);return[b.length>>8,b.length&255,...b]},pk=(t,b)=>{const l=[];let n=b.length;do{let d=n&127;n>>=7;if(n)d|=128;l.push(d)}while(n);return new Uint8Array([t,...l,...b])};
  const visa=()=>{if(rit)rit()},ut=async()=>{const a=SPL(),j=a.L[a.nu];if(!j||!j.namn||!(j.p>0))return;const m={n:j.namn,p:j.p,k:j.k||0,t:j.t||8,b:j.barn?1:0,s:Date.now()};A[a.nu]=m;const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await nyc(),te.encode(JSON.stringify(m)))),p=pk(0x31,[...str(T+'/'+a.nu),...iv,...c]);W.forEach(w=>{if(w&&w.ok)w.send(p)});visa()};
  const inn=async(id,b)=>{try{const m=JSON.parse(td.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},await nyc(),b.slice(12))));if(typeof m.n!=='string'||typeof m.p!=='number')return;if(A[id]&&A[id].s>=m.s)return;A[id]=m;LS.s('mt-lista',JSON.stringify(A));visa()}catch(e){}};
  const koppla=i=>{if(!pa||W[i])return;let w;try{w=new WebSocket(SRV[i],'mqtt')}catch(e){return}W[i]=w;w.binaryType='arraybuffer';let buf=new Uint8Array(0),ping=0;
-  w.onopen=()=>w.send(pk(0x10,[...str('MQTT'),4,2,0,60,...str('m50'+Math.random().toString(36).slice(2,14))]));
+  w.onopen=()=>w.send(pk(0x10,[...str('MQTT'),4,i===1?194:2,0,60,...str('m50'+Math.random().toString(36).slice(2,14)),...(i===1?[...str('public'),...str('public')]:[])]));
   w.onmessage=e=>{const d=new Uint8Array(e.data),z=new Uint8Array(buf.length+d.length);z.set(buf);z.set(d,buf.length);buf=z;for(;;){let n=0,s=1,o=1,b;if(buf.length<2)return;do{if(o>=buf.length)return;b=buf[o++];n+=(b&127)*s;s*=128}while(b&128);if(buf.length<o+n)return;const t=buf[0],q=buf.slice(o,o+n);buf=buf.slice(o+n);
-   if(t>>4===2){if(q[1]){w.close();return}w.ok=true;w.send(pk(0x82,[0,1,...str(T+'/+'),0]));ping=setInterval(()=>w.send(pk(0xC0,[])),40000);ut();visa()}
+   if(t>>4===2){if(q[1]){w.close();return}w.ok=true;LOG(SRV[i]+' KLAR');w.send(pk(0x82,[0,1,...str(T+'/+'),0]));ping=setInterval(()=>w.send(pk(0xC0,[])),40000);ut();visa()}
    else if(t>>4===3){const l=q[0]<<8|q[1],id=td.decode(q.slice(2,2+l)).split('/').pop();inn(id,q.slice(2+l+((t>>1)&3?2:0)))}}};
-  w.onclose=()=>{clearInterval(ping);if(W[i]===w)W[i]=null;visa();if(pa)setTimeout(()=>koppla(i),5000)};w.onerror=()=>{try{w.close()}catch(e){}}};
+  w.onclose=e=>{LOG(SRV[i]+' stängd '+e.code);clearInterval(ping);if(W[i]===w)W[i]=null;visa();if(pa)setTimeout(()=>koppla(i),5000)};w.onerror=()=>{try{w.close()}catch(e){}}};
  const pa_=()=>{pa=true;W.forEach((_,i)=>koppla(i))},av=()=>{pa=false;W.forEach((w,i)=>{if(w)w.close();W[i]=null})};
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&pa)W.forEach((_,i)=>koppla(i))});
  return{pa:pa_,av,rita:f=>{rit=f},ny:()=>{clearTimeout(tm);tm=setTimeout(ut,900)},ok:()=>W.some(w=>w&&w.ok),lista:()=>{const a=SPL(),j=a.L[a.nu],B={...A};if(j&&j.namn&&j.p>0)B[a.nu]={n:j.namn,p:j.p,k:j.k||0,t:j.t||8,b:j.barn?1:0,s:Date.now()};return Object.entries(B).filter(([,m])=>Date.now()<START||m.s>=START).map(([id,m])=>({id,...m,jag:id===a.nu})).sort((x,y)=>y.jag-x.jag||y.p-x.p).filter((m,i,L)=>L.findIndex(q=>q.b===m.b&&q.n.trim().toLowerCase()===m.n.trim().toLowerCase())===i).sort((x,y)=>y.p-x.p||y.k-x.k)}}})();
-
 const o=document.getElementById('o');MQ.rita(()=>o.textContent=(MQ.ok()?'KONTAKT ':'ingen kontakt ')+JSON.stringify(MQ.lista().map(x=>x.n+' '+x.p)));MQ.pa();
 </script>

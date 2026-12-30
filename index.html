@@ -148,7 +148,7 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bip=e});
 const PR=document.getElementById('pr');PR.innerHTML=[0,1,2].map(k=>'<div>'+Array.from({length:14},(_,i)=>'<i>'+['MIKE 50','EXTRA','FEST'][(i+k)%3]+'</i>').join('')+'</div>').join('')+'<u></u><u></u>';
 const i=document.getElementById('k'),e=document.getElementById('ke'),b=document.getElementById('kg');
 let data=null,busy=false,vid=null;const M=document.getElementById('m');
-const hamta=()=>data||(data=fetch('fest.bin?v=2efdc536').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(x=>{data=null;throw 'nat'}));
+const hamta=()=>data||(data=fetch('fest.bin?v=8d07ac35').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(x=>{data=null;throw 'nat'}));
 const oppna=async kod=>{const a=new Uint8Array(await hamta()),S=crypto.subtle;
  const m=await S.importKey('raw',new TextEncoder().encode(kod),'PBKDF2',false,['deriveKey']);
  const n=await S.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:a.slice(0,16),iterations:1000000},m,{name:'AES-GCM',length:256},false,['decrypt']);
@@ -156,7 +156,7 @@ const oppna=async kod=>{const a=new Uint8Array(await hamta()),S=crypto.subtle;
  const dk=await S.importKey('raw',D,'AES-GCM',false,['decrypt']);
  const p=JSON.parse(new TextDecoder().decode(await S.decrypt({name:'AES-GCM',iv:a.slice(136,148)},dk,a.slice(148))));
  const F={};for(const f in p.f)F[f]='data:image/jpeg;base64,'+p.f[f];
- window.__F=F;window.__V=vard;window.__K=dk;window.__B='2343f6ca';window.__FB='2c274828';window.__S=p.g;try{localStorage.setItem('mt-kod',kod)}catch(x){}
+ window.__F=F;window.__V=vard;window.__K=dk;window.__B='4f7b195c';window.__FB='76bbb075';window.__S=p.g;try{localStorage.setItem('mt-kod',kod)}catch(x){}
  if(vid)await vid;else{M.className='ivag';await new Promise(z=>setTimeout(z,430))}document.open();document.write(p.h);document.close()};
 const kor=async(kod,auto)=>{if(busy)return;busy=true;b.disabled=true;window.__I=auto?0:1;PR.classList.add('fort');e.textContent=auto?'':'Pressen startar …';
  try{await oppna(kod)}catch(x){busy=false;b.disabled=false;M.className='';PR.classList.remove('fort');vid=null;if(x==='slut'){vid=null;M.className='';e.textContent='Festen är över. Tack för att du firade med Mike!'}else if(x==='nat')e.textContent='Ingen kontakt med nätet. Försök igen.';else{try{localStorage.removeItem('mt-kod')}catch(y){}e.textContent=auto?'':'Fel kod. Den står på kortet med QR-koden.'}if(!auto)i.focus()}};
